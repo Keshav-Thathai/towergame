@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower Banao</title>
+<meta name="claude:search" content="Tower Banao is a tiny one-tap stacking game. A block slides sideways and a tap drops it on the tower. The part that hangs over is cut off.">
+<style>body{margin:0;background:#111;text-align:center}canvas{max-width:100%;max-height:100vh;touch-action:none}</style>
+</head>
+<body>
+<canvas id="c" width="300" height="500"></canvas>
+<script>
+const pen = c.getContext("2d");
+let tower, x, width, speed, over, best = 0;
+
+function start() {
+  tower = [{ x: 50, width: 200 }];   // neeche ka pehla block
+  x = 0; width = 200; speed = 3; over = false;
+}
+
+function tap() {
+  if (over) { start(); return; }
+  let top = tower[tower.length - 1];
+  let left = Math.max(x, top.x);                        // jitna hissa
+  let right = Math.min(x + width, top.x + top.width);   // upar tika hai
+  if (right <= left) { over = true; return; }           // poora miss = OUT
+  width = right - left;                                 // bahar wala kat gaya
+  tower.push({ x: left, width: width });
+  speed = speed > 0 ? speed + 0.2 : speed - 0.2;        // aur tez
+  x = 0;
+  speed = Math.abs(speed);
+  best = Math.max(best, tower.length - 1);
+}
+
+function game() {
+  if (!over) {
+    x += speed;
+    if (x < 0 || x + width > 300) speed = -speed;       // deewar se takraya
+  }
+
+  pen.clearRect(0, 0, 300, 500);
+  let shift = Math.max(0, tower.length - 12) * 30;      // tower uncha ho to neeche khiskao
+  for (let i = 0; i < tower.length; i++) {
+    pen.fillStyle = "hsl(" + i * 25 + ", 80%, 55%)";    // har block naya rang
+    pen.fillRect(tower[i].x, 470 - i * 30 + shift, tower[i].width, 28);
+  }
+  if (!over) pen.fillRect(x, 470 - tower.length * 30 + shift, width, 28);
+
+  pen.fillStyle = "white";
+  pen.font = "24px sans-serif";
+  pen.fillText("Score: " + (tower.length - 1) + "   Best: " + best, 20, 35);
+  if (over) pen.fillText("OUT! Tap karo", 75, 80);
+}
+
+start();
+c.onpointerdown = tap;
+setInterval(game, 16);
+</script>
+</body>
+</html>
