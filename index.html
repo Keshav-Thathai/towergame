@@ -6,12 +6,33 @@
 <title>Tower Banao</title>
 <meta name="Tower" content="Tower Banao is a tiny one-tap stacking game. A block slides sideways and a tap drops it on the tower. The part that hangs over is cut off.">
 <style>body{margin:0;background:#111;text-align:center}canvas{max-width:100%;max-height:100vh;touch-action:none}</style>
+<script type="text/javascript">
+   window.SDK_OPTIONS = {
+      gameId: "ow9qy6vkgzikuiyo4b3h5nclw2wr3dsw",
+      onEvent: function (a) {
+         switch (a.name) {
+            case "SDK_GAME_PAUSE":
+               paused = true;
+               break;
+            case "SDK_GAME_START":
+               paused = false;
+               break;
+            case "SDK_READY":
+               break;
+         }
+      }
+   };
+   (function (a, b, c) {
+      var d = a.getElementsByTagName(b)[0];
+      a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://gamemonetize.com", d.parentNode.insertBefore(a, d))
+   })(document, "script", "gamemonetize-sdk");
+</script>
 </head>
 <body>
 <canvas id="c" width="300" height="500"></canvas>
 <script>
 const pen = c.getContext("2d");
-let tower, x, width, speed, over, best = 0;
+let tower, x, width, speed, over, best = 0, paused = false;
 
 function start() {
   tower = [{ x: 50, width: 200 }];   // neeche ka pehla block
@@ -19,11 +40,20 @@ function start() {
 }
 
 function tap() {
-  if (over) { start(); return; }
+  if (paused) return;
+  if (over) {
+    if (typeof sdk !== "undefined" && sdk.showBanner !== "undefined") sdk.showBanner();
+    start();
+    return;
+  }
   let top = tower[tower.length - 1];
   let left = Math.max(x, top.x);                        // jitna hissa
   let right = Math.min(x + width, top.x + top.width);   // upar tika hai
-  if (right <= left) { over = true; return; }           // poora miss = OUT
+  if (right <= left) {
+    over = true;
+    if (typeof sdk !== "undefined" && sdk.showBanner !== "undefined") sdk.showBanner();
+    return;
+  }           // poora miss = OUT
   width = right - left;                                 // bahar wala kat gaya
   tower.push({ x: left, width: width });
   speed = speed > 0 ? speed + 0.2 : speed - 0.2;        // aur tez
@@ -33,15 +63,15 @@ function tap() {
 }
 
 function game() {
-  if (!over) {
+  if (!over && !paused) {
     x += speed;
-    if (x < 0 || x + width > 300) speed = -speed;       // deewar se takraya
+    if (x < 0 || x + width > 300) speed = -speed;     
   }
 
   pen.clearRect(0, 0, 300, 500);
-  let shift = Math.max(0, tower.length - 12) * 30;      // tower uncha ho to neeche khiskao
+  let shift = Math.max(0, tower.length - 12) * 30;      
   for (let i = 0; i < tower.length; i++) {
-    pen.fillStyle = "hsl(" + i * 25 + ", 80%, 55%)";    // har block naya rang
+    pen.fillStyle = "hsl(" + i * 25 + ", 80%, 55%)";  
     pen.fillRect(tower[i].x, 470 - i * 30 + shift, tower[i].width, 28);
   }
   if (!over) pen.fillRect(x, 470 - tower.length * 30 + shift, width, 28);
@@ -58,3 +88,4 @@ setInterval(game, 16);
 </script>
 </body>
 </html>
+
